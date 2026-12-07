@@ -1,13 +1,15 @@
+
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useState, useEffect, type ChangeEvent } from "react";
 
-const PHONE = "918284934599";
-const wa = (text?: string) =>
+const DEFAULT_NAME = "Sunil Sharma";
+const DEFAULT_PHONE = "918284934599";
+
+const wa = (phone: string, text?: string) =>
   text
-    ? `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`
-    : `https://wa.me/${PHONE}`;
-const whatsapp = wa("Namaste, mujhe astrology consultation ke baare mein jaankari chahiye.");
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/${phone}`;
 
 const services = [
   { icon: "❤️", title: "Love Problem Guidance", description: "प्यार और रिश्तों में आने वाली परेशानियों पर व्यक्तिगत ज्योतिषीय मार्गदर्शन।" },
@@ -60,12 +62,6 @@ const steps = [
   { icon: "🔮", title: "Guidance Paayein", text: "Aapke sawaalon par personal ज्योतिषीय मार्गदर्शन milega." },
 ];
 
-// ✅ Sirf REAL client reviews yahan daalein (client ki permission se).
-// Jab tak list khali hai, Testimonials section page par nahi dikhega.
-// Example:
-// { name: "Priya S.", city: "Jaipur", text: "Bahut achhi aur clear guidance mili." },
-const testimonials: { name: string; city: string; text: string }[] = [];
-
 const faqs = [
   { q: "Consultation kaise hoti hai?", a: "Consultation WhatsApp par hoti hai. Aap apni details aur sawaal bhejte hain, aur aapko personal guidance di jaati hai." },
   { q: "Kya meri details private rehti hain?", a: "Haan, aapki jaankari sirf consultation ke liye use hoti hai aur private rakhi jaati hai." },
@@ -74,7 +70,7 @@ const faqs = [
   { q: "Kya result guaranteed hota hai?", a: "Nahi. Astrology ek guidance hai, kisi result ki guarantee nahi di jaati. Faisle hamesha aapke apne hote hain." },
 ];
 
-function BookingForm() {
+function BookingForm({ phone }: { phone: string }) {
   const [f, setF] = useState({
     name: "",
     dob: "",
@@ -83,6 +79,7 @@ function BookingForm() {
     service: services[0].title,
     problem: "",
   });
+
   const set =
     (k: string) =>
     (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
@@ -97,7 +94,8 @@ function BookingForm() {
       `Janm Sthan: ${f.place}\n` +
       `Service: ${f.service}\n` +
       `Sawaal: ${f.problem}`;
-    window.open(wa(msg), "_blank", "noopener,noreferrer");
+
+    window.open(wa(phone, msg), "_blank", "noopener,noreferrer");
   };
 
   const input =
@@ -111,17 +109,20 @@ function BookingForm() {
         <input className={input} type="time" value={f.tob} onChange={set("tob")} aria-label="Janm Samay" />
         <input className={input} placeholder="Janm Sthan (City) *" value={f.place} onChange={set("place")} />
       </div>
+
       <select className={`${input} mt-4`} value={f.service} onChange={set("service")}>
         {services.map((s) => (
           <option key={s.title} value={s.title}>{s.title}</option>
         ))}
       </select>
+
       <textarea
         className={`${input} mt-4 min-h-28`}
         placeholder="Apna sawaal ya problem likhein"
         value={f.problem}
         onChange={set("problem")}
       />
+
       <button
         type="button"
         onClick={() => {
@@ -135,6 +136,7 @@ function BookingForm() {
       >
         💬 WhatsApp par Bhejein
       </button>
+
       <p className="mt-4 text-center text-xs text-gray-500">
         Button dabane par aapki details WhatsApp message ke roop mein khulengi. Aap bhejne se pehle edit kar sakte hain.
       </p>
@@ -143,6 +145,21 @@ function BookingForm() {
 }
 
 export default function Home() {
+  const [siteName, setSiteName] = useState(DEFAULT_NAME);
+  const [phone, setPhone] = useState(DEFAULT_PHONE);
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.site_name) setSiteName(data.site_name);
+        if (data.phone) setPhone(data.phone);
+      })
+      .catch(() => {});
+  }, []);
+
+  const waForSite = (message?: string) => wa(phone, message);
+
   return (
     <main className="min-h-screen overflow-hidden bg-[#0b0614] text-white scroll-smooth">
       {/* NAVBAR */}
@@ -153,7 +170,7 @@ export default function Home() {
               ॐ
             </div>
             <div>
-              <p className="text-2xl font-extrabold tracking-wide text-amber-300">AstroGuide</p>
+              <p className="text-2xl font-extrabold tracking-wide text-amber-300">Sunil Sharma</p>
               <p className="text-[9px] tracking-[2px] text-amber-100/60">✦ COSMIC GUIDANCE ✦</p>
             </div>
           </a>
@@ -168,7 +185,7 @@ export default function Home() {
           </div>
 
           <a
-            href={whatsapp}
+            href={waForSite()}
             target="_blank"
             rel="noreferrer"
             className="rounded-full border border-amber-300/50 bg-gradient-to-r from-amber-300 to-yellow-500 px-6 py-3 text-sm font-extrabold text-black shadow-lg shadow-amber-400/20 transition hover:-translate-y-1 hover:shadow-amber-400/40"
@@ -183,7 +200,6 @@ export default function Home() {
         id="home"
         className="relative overflow-hidden bg-gradient-to-br from-[#090411] via-[#1c0d2b] to-[#090411] px-5 py-20 md:px-16 md:py-24"
       >
-        {/* PLANETS BACKGROUND (hero ke ANDAR, sirf desktop par) */}
         <div className="pointer-events-none absolute inset-0 z-0 hidden overflow-hidden opacity-30 md:block">
           <div className="absolute left-1/2 top-1/2 h-[950px] w-[950px] -translate-x-1/2 -translate-y-1/2 animate-[spin_65s_linear_infinite] rounded-full border border-purple-300/20">
             <span className="absolute -top-5 left-1/2 text-4xl">🪐</span>
@@ -206,7 +222,6 @@ export default function Home() {
         <div className="pointer-events-none absolute right-0 top-20 h-96 w-96 rounded-full bg-amber-400/10 blur-[100px]" />
 
         <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2">
-          {/* LEFT */}
           <div className="relative z-10">
             <p className="mb-6 inline-block rounded-full border border-amber-400/30 bg-amber-400/10 px-5 py-2 text-xs font-bold tracking-[3px] text-amber-300">
               ✦ ASTROLOGY & LIFE GUIDANCE ✦
@@ -228,12 +243,12 @@ export default function Home() {
 
             <div className="mt-9 flex flex-col gap-4 sm:flex-row">
               <a
-                href={whatsapp}
+                href={waForSite()}
                 target="_blank"
                 rel="noreferrer"
                 className="rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 px-8 py-4 text-center font-bold text-black shadow-lg shadow-amber-400/20 transition hover:-translate-y-1"
               >
-                💬 Talk to Astrologer Sunil Sharma
+                💬 Talk to Astrologer {siteName}
               </a>
               <a
                 href="#book"
@@ -251,7 +266,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* RIGHT */}
           <div className="relative mx-auto flex aspect-square w-full max-w-[500px] items-center justify-center">
             <div className="absolute inset-10 rounded-full bg-purple-500/20 blur-[90px]" />
 
@@ -274,13 +288,13 @@ export default function Home() {
 
             <img
               src="/zodiac-wheel.png"
-              alt="AstroGuide Zodiac Wheel"
+              alt="Sunil Sharma Zodiac Wheel"
               className="relative z-10 aspect-square w-[65%] animate-[spin_45s_linear_infinite] rounded-full object-cover shadow-[0_0_45px_rgba(251,191,36,0.35)]"
             />
 
             <div className="absolute z-20 flex h-24 w-24 flex-col items-center justify-center rounded-full border-2 border-amber-300/80 bg-gradient-to-br from-[#49265c] to-[#10071b] shadow-[0_0_35px_rgba(251,191,36,0.5)] md:h-32 md:w-32">
               <span className="text-5xl text-amber-300">ॐ</span>
-              <span className="mt-1 text-[9px] font-bold tracking-[2px] text-amber-200">ASTROGUIDE</span>
+              <span className="mt-1 text-[9px] font-bold tracking-[2px] text-amber-200">Sunil Sharma</span>
             </div>
           </div>
         </div>
@@ -326,7 +340,7 @@ export default function Home() {
               <h3 className="mt-5 text-xl font-bold text-amber-300">{service.title}</h3>
               <p className="mt-4 min-h-16 leading-7 text-gray-400">{service.description}</p>
               <a
-                href={wa(`Namaste, mujhe "${service.title}" ke baare mein consultation chahiye.`)}
+                href={waForSite(`Namaste, mujhe "${service.title}" ke baare mein consultation chahiye.`)}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-6 inline-block font-bold text-amber-400 hover:text-yellow-200"
@@ -349,13 +363,13 @@ export default function Home() {
               className="relative h-[430px] w-full rounded-3xl object-cover"
             />
             <div className="absolute bottom-6 left-6 rounded-xl border border-amber-400/30 bg-[#13091e]/90 px-6 py-4">
-              <p className="font-bold text-amber-400">AstroGuide</p>
+              <p className="font-bold text-amber-400">Sunil Sharma</p>
               <p className="text-sm text-gray-300">Your Journey. Your Questions.</p>
             </div>
           </div>
 
           <div>
-            <p className="font-semibold tracking-[4px] text-amber-400">✦ ABOUT Sunil Sharma ✦</p>
+            <p className="font-semibold tracking-[4px] text-amber-400">✦ ABOUT {siteName} ✦</p>
             <h2 className="mt-5 text-4xl font-bold leading-tight md:text-5xl">
               Guidance For Your
               <span className="block text-amber-400">Better Tomorrow</span>
@@ -363,7 +377,7 @@ export default function Home() {
 
             <p className="mt-7 leading-8 text-gray-300">
               Every question deserves attention and understanding.
-              Sunil Sharma offers personalized astrology consultation
+              {` ${siteName} offers personalized astrology consultation `}
               for love, marriage, career and important life decisions.
             </p>
             <p className="mt-5 leading-8 text-gray-400">
@@ -371,7 +385,6 @@ export default function Home() {
               that matter most to you.
             </p>
 
-            {/* ✏️ Yahan client ke REAL numbers daalein (jaise "10+ Years"), phir comment hatayein */}
             <div className="mt-8 grid grid-cols-3 gap-4 text-center">
               <div className="rounded-xl border border-amber-400/20 bg-[#1c1029] p-4">
                 <p className="text-2xl font-extrabold text-amber-400">100%</p>
@@ -388,7 +401,7 @@ export default function Home() {
             </div>
 
             <a
-              href={whatsapp}
+              href={waForSite()}
               target="_blank"
               rel="noreferrer"
               className="mt-8 inline-block rounded-full bg-amber-400 px-8 py-4 font-bold text-black transition hover:bg-yellow-300"
@@ -402,7 +415,7 @@ export default function Home() {
       {/* WHY CHOOSE US */}
       <section className="px-6 py-24 md:px-14">
         <div className="mx-auto mb-14 max-w-3xl text-center">
-          <p className="font-semibold tracking-[4px] text-amber-400">✦ THE Sunil Sharma EXPERIENCE ✦</p>
+          <p className="font-semibold tracking-[4px] text-amber-400">✦ THE {siteName} EXPERIENCE ✦</p>
           <h2 className="mt-4 text-4xl font-bold md:text-5xl">Why Choose Us?</h2>
           <p className="mt-4 text-gray-400">
             Personalized astrology guidance for love problems, relationships, marriage, career and more.
@@ -423,26 +436,6 @@ export default function Home() {
           ))}
         </div>
       </section>
-
-      {/* TESTIMONIALS (sirf tab dikhega jab testimonials array mein real reviews hon) */}
-      {testimonials.length > 0 && (
-        <section className="bg-[#150b20] px-6 py-24 md:px-14">
-          <div className="mx-auto mb-14 max-w-3xl text-center">
-            <p className="font-semibold tracking-[4px] text-amber-400">✦ CLIENT WORDS ✦</p>
-            <h2 className="mt-4 text-4xl font-bold md:text-5xl">Clients Kya Kehte Hain</h2>
-          </div>
-          <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
-            {testimonials.map((t) => (
-              <div key={t.name} className="rounded-2xl border border-amber-400/20 bg-[#21132e] p-7">
-                <p className="text-amber-400">★★★★★</p>
-                <p className="mt-4 leading-7 text-gray-300">&ldquo;{t.text}&rdquo;</p>
-                <p className="mt-5 font-bold text-amber-300">{t.name}</p>
-                <p className="text-sm text-gray-500">{t.city}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       {/* PACKAGES */}
       <section id="packages" className="bg-[#150b20] px-6 py-24 md:px-14">
@@ -471,7 +464,7 @@ export default function Home() {
               <p className="my-8 text-5xl font-bold text-amber-400">{pkg.price}</p>
               <p className="text-gray-400">{pkg.details}</p>
               <a
-                href={wa(`Namaste, mujhe ${pkg.name} (${pkg.price}) book karni hai.`)}
+                href={waForSite(`Namaste, mujhe ${pkg.name} (${pkg.price}) book karni hai.`)}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-9 block rounded-full bg-amber-400 py-4 font-bold text-black transition hover:bg-yellow-300"
@@ -490,7 +483,7 @@ export default function Home() {
           <h2 className="mt-4 text-4xl font-bold md:text-5xl">Apni Details Bhejein</h2>
           <p className="mt-4 text-gray-400">Form bharein, details seedhe WhatsApp par pahunch jaayengi.</p>
         </div>
-        <BookingForm />
+        <BookingForm phone={phone} />
       </section>
 
       {/* FAQ */}
@@ -534,7 +527,7 @@ export default function Home() {
           </p>
 
           <a
-            href={whatsapp}
+            href={waForSite()}
             target="_blank"
             rel="noreferrer"
             className="mt-9 inline-block rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 px-10 py-5 text-lg font-bold text-black shadow-xl shadow-amber-400/20 transition hover:scale-105"
@@ -542,7 +535,7 @@ export default function Home() {
             Chat on WhatsApp →
           </a>
 
-          <p className="mt-6 text-sm text-gray-400">WhatsApp: +91 63780 53842</p>
+          <p className="mt-6 text-sm text-gray-400">WhatsApp: +{phone}</p>
           <p className="mt-2 text-sm text-gray-500">🕙 Consultation Time: 10 AM – 9 PM</p>
         </div>
       </section>
@@ -551,7 +544,7 @@ export default function Home() {
       <footer className="border-t border-amber-400/20 bg-[#08040e] px-6 py-12">
         <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-3">
           <div>
-            <h2 className="text-2xl font-bold text-amber-400">ॐ Sunil Sharma</h2>
+            <h2 className="text-2xl font-bold text-amber-400">ॐ {siteName}</h2>
             <p className="mt-4 max-w-sm leading-7 text-gray-400">
               Your Journey. Your Questions. Personal Guidance.
             </p>
@@ -574,9 +567,9 @@ export default function Home() {
 
           <div>
             <h3 className="font-bold text-amber-300">Contact Us</h3>
-            <p className="mt-4 text-gray-400">WhatsApp: +91 63780 53842</p>
+            <p className="mt-4 text-gray-400">WhatsApp: +{phone}</p>
             <a
-              href={whatsapp}
+              href={waForSite()}
               target="_blank"
               rel="noreferrer"
               className="mt-5 inline-block font-bold text-amber-400 hover:text-yellow-200"
@@ -586,19 +579,24 @@ export default function Home() {
           </div>
         </div>
 
-        <p className="mx-auto mt-10 max-w-4xl text-center text-xs leading-6 text-gray-600">
-         
-        </p>
+        <p className="mx-auto mt-10 max-w-4xl text-center text-xs leading-6 text-gray-600" />
 
         <div className="mx-auto mt-6 max-w-7xl border-t border-white/10 pt-7 text-center text-xs text-gray-500">
-          © 2026 Sunil Sharma. All Rights Reserved.
+          © 2026 {siteName}. All Rights Reserved.
+          <p className="mt-2 text-sm text-gray-400">
+            Website Designed & Developed by{" "}
+            <span className="font-semibold text-amber-400">
+              HR Agency Kota
+            </span>
+            {" "}+91 63780 53842
+          </p>
         </div>
       </footer>
 
       {/* FIXED CALL + WHATSAPP BUTTONS */}
       <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-3">
         <a
-          href={`tel:+${PHONE}`}
+          href={`tel:+${phone}`}
           aria-label="Call Now"
           title="Call Now"
           className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-2xl text-white shadow-xl transition hover:scale-110"
@@ -606,7 +604,7 @@ export default function Home() {
           ☎
         </a>
         <a
-          href={whatsapp}
+          href={waForSite()}
           target="_blank"
           rel="noreferrer"
           aria-label="WhatsApp Chat"
