@@ -2,7 +2,7 @@
 
 import { useState, type ChangeEvent } from "react";
 
-const PHONE = "916378053842";
+const PHONE = "918284934599";
 const wa = (text?: string) =>
   text
     ? `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`
@@ -233,7 +233,7 @@ export default function Home() {
                 rel="noreferrer"
                 className="rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 px-8 py-4 text-center font-bold text-black shadow-lg shadow-amber-400/20 transition hover:-translate-y-1"
               >
-                💬 Talk to Astrologer
+                💬 Talk to Astrologer Sunil Sharma
               </a>
               <a
                 href="#book"
@@ -355,7 +355,7 @@ export default function Home() {
           </div>
 
           <div>
-            <p className="font-semibold tracking-[4px] text-amber-400">✦ ABOUT ASTROGUIDE ✦</p>
+            <p className="font-semibold tracking-[4px] text-amber-400">✦ ABOUT Sunil Sharma ✦</p>
             <h2 className="mt-5 text-4xl font-bold leading-tight md:text-5xl">
               Guidance For Your
               <span className="block text-amber-400">Better Tomorrow</span>
@@ -363,7 +363,7 @@ export default function Home() {
 
             <p className="mt-7 leading-8 text-gray-300">
               Every question deserves attention and understanding.
-              AstroGuide offers personalized astrology consultation
+              Sunil Sharma offers personalized astrology consultation
               for love, marriage, career and important life decisions.
             </p>
             <p className="mt-5 leading-8 text-gray-400">
@@ -402,7 +402,7 @@ export default function Home() {
       {/* WHY CHOOSE US */}
       <section className="px-6 py-24 md:px-14">
         <div className="mx-auto mb-14 max-w-3xl text-center">
-          <p className="font-semibold tracking-[4px] text-amber-400">✦ THE ASTROGUIDE EXPERIENCE ✦</p>
+          <p className="font-semibold tracking-[4px] text-amber-400">✦ THE Sunil Sharma EXPERIENCE ✦</p>
           <h2 className="mt-4 text-4xl font-bold md:text-5xl">Why Choose Us?</h2>
           <p className="mt-4 text-gray-400">
             Personalized astrology guidance for love problems, relationships, marriage, career and more.
@@ -551,7 +551,7 @@ export default function Home() {
       <footer className="border-t border-amber-400/20 bg-[#08040e] px-6 py-12">
         <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-3">
           <div>
-            <h2 className="text-2xl font-bold text-amber-400">ॐ AstroGuide</h2>
+            <h2 className="text-2xl font-bold text-amber-400">ॐ Sunil Sharma</h2>
             <p className="mt-4 max-w-sm leading-7 text-gray-400">
               Your Journey. Your Questions. Personal Guidance.
             </p>
@@ -587,14 +587,11 @@ export default function Home() {
         </div>
 
         <p className="mx-auto mt-10 max-w-4xl text-center text-xs leading-6 text-gray-600">
-          Disclaimer: Astrology guidance is based on beliefs and traditional
-          knowledge, provided for guidance and informational purposes only.
-          No result is guaranteed. It is not a substitute for medical, legal
-          or financial advice.
+         
         </p>
 
         <div className="mx-auto mt-6 max-w-7xl border-t border-white/10 pt-7 text-center text-xs text-gray-500">
-          © 2026 AstroGuide. All Rights Reserved.
+          © 2026 Sunil Sharma. All Rights Reserved.
         </div>
       </footer>
 
