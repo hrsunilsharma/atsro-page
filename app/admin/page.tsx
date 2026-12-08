@@ -89,7 +89,7 @@ export default function AdminPage() {
       });
 
       const data = await res.json();
-      setMsg(res.ok ? "Settings successfully save ho gayi!" : data.error || "Save nahi hua");
+      setMsg(res.ok ? " successfully Changes!" : data.error || "Save nahi hua");
     } catch {
       setMsg("Server error. Dobara try karein.");
     }
