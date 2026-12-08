@@ -14,44 +14,55 @@ export default function AdminPage() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const load = async (password: string) => {
-    try {
-      const res = await fetch("/api/settings", {
-        headers: { "x-admin-key": password },
-      });
-
-      if (!res.ok) return false;
-
-      const data = await res.json();
-      setName(data.site_name || "");
-      setPhone(data.phone || "");
-      return true;
-    } catch {
-      return false;
-    }
+  const loadSettings = async () => {
+    const res = await fetch("/api/settings");
+    if (!res.ok) throw new Error("Settings load nahi hui");
+    const data = await res.json();
+    setName(data.site_name || "");
+    setPhone(data.phone || "");
   };
 
   useEffect(() => {
     const saved = sessionStorage.getItem("admin-key");
 
     if (saved) {
-      load(saved).then((ok) => {
-        if (ok) {
+      fetch("/api/settings", {
+        method: "POST",
+        headers: { "x-admin-key": saved },
+      }).then(async (res) => {
+        if (res.ok) {
           setKey(saved);
           setAuthed(true);
+          await loadSettings();
+        } else {
+          sessionStorage.removeItem("admin-key");
         }
+      }).catch(() => {
+        sessionStorage.removeItem("admin-key");
       });
     }
   }, []);
 
   const login = async () => {
     setMsg("Checking...");
-    if (await load(key)) {
+
+    try {
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "x-admin-key": key },
+      });
+
+      if (!res.ok) {
+        setMsg("Galat password");
+        return;
+      }
+
       sessionStorage.setItem("admin-key", key);
+      await loadSettings();
       setAuthed(true);
       setMsg("");
-    } else {
-      setMsg("Galat password ya server error");
+    } catch {
+      setMsg("Server error. Dobara try karein.");
     }
   };
 
@@ -78,12 +89,7 @@ export default function AdminPage() {
       });
 
       const data = await res.json();
-
-      if (!res.ok) {
-        setMsg(data.error || "Save nahi hua");
-      } else {
-        setMsg("Settings successfully save ho gayi!");
-      }
+      setMsg(res.ok ? "Settings successfully save ho gayi!" : data.error || "Save nahi hua");
     } catch {
       setMsg("Server error. Dobara try karein.");
     }
@@ -105,7 +111,6 @@ export default function AdminPage() {
           <h1 className="text-center text-2xl font-bold text-amber-300">
             ॐ Admin Login
           </h1>
-
           <input
             className={`${input} mt-6`}
             type="password"
@@ -114,17 +119,13 @@ export default function AdminPage() {
             onChange={(e) => setKey(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && login()}
           />
-
           <button
             onClick={login}
             className="mt-4 w-full rounded-full bg-amber-400 py-3 font-bold text-black"
           >
             Login
           </button>
-
-          {msg && (
-            <p className="mt-4 text-center text-sm text-amber-200">{msg}</p>
-          )}
+          {msg && <p className="mt-4 text-center text-sm text-amber-200">{msg}</p>}
         </div>
       </main>
     );
@@ -135,7 +136,6 @@ export default function AdminPage() {
       <div className="mx-auto max-w-xl">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-3xl font-bold text-amber-300">Admin Panel</h1>
-
           <button
             onClick={logout}
             className="rounded-full border border-red-400/50 px-4 py-2 text-sm text-red-300"
@@ -152,7 +152,6 @@ export default function AdminPage() {
           </label>
           <input
             className={input}
-            placeholder="Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -162,7 +161,6 @@ export default function AdminPage() {
           </label>
           <input
             className={input}
-            placeholder="91XXXXXXXXXX"
             inputMode="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -176,9 +174,7 @@ export default function AdminPage() {
             {busy ? "Please wait..." : "Save Changes"}
           </button>
 
-          {msg && (
-            <p className="mt-4 text-center text-sm text-amber-200">{msg}</p>
-          )}
+          {msg && <p className="mt-4 text-center text-sm text-amber-200">{msg}</p>}
         </div>
       </div>
     </main>
