@@ -13,6 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  verification: {
+  google: "ewduu_uObHxGZv7TE1mlSIGn2x1EaOD3vvZKCATvWvM",
+},
   title: "AstroGuide | Online Astrology Services",
   description:
     "Get astrology guidance, horoscope consultation, love solutions and personalized astrology services.",
