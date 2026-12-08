@@ -53,7 +53,7 @@ export default function AdminPage() {
       });
 
       if (!res.ok) {
-        setMsg("Galat password");
+        setMsg("Wrong password");
         return;
       }
 
